@@ -7,6 +7,7 @@ import { FilterSidebar } from "@/components/FilterSidebar";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LayoutGrid, List, Filter, Upload, FolderOpen } from "lucide-react";
+import { useSearch } from "@/hooks/useSearch";
 
 // Mock data for demonstration
 const mockAssets: Asset[] = [{
@@ -49,7 +50,7 @@ const Index = () => {
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [showUpload, setShowUpload] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [results, setResults] = useState<Asset[]>(mockAssets);
+  const { results, isLoading, performSearch } = useSearch();
   const [selectedFilters, setSelectedFilters] = useState({
     types: [] as string[],
     categories: [] as string[],
@@ -61,8 +62,7 @@ const Index = () => {
     tags: ["fruit", "beverage", "packaging", "organic", "smoothie", "tropical"]
   };
   const handleSearch = () => {
-    // Mock search - in production, this would call your backend API
-    setResults(mockAssets);
+    performSearch(searchQuery, semanticWeight);
   };
   const handleFilterChange = (filterType: "types" | "categories" | "tags", value: string) => {
     setSelectedFilters(prev => ({
@@ -104,7 +104,72 @@ const Index = () => {
 
         {/* Content Area */}
         <div className="flex-1 overflow-hidden">
-          
+          <Tabs defaultValue="browse" className="h-full flex flex-col">
+            <div className="border-b border-border bg-card px-6 py-4">
+              <div className="flex items-center justify-between">
+                <TabsList>
+                  <TabsTrigger value="browse">Browse</TabsTrigger>
+                  <TabsTrigger value="upload">Upload</TabsTrigger>
+                </TabsList>
+                
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setShowFilters(!showFilters)}
+                  >
+                    <Filter className="h-4 w-4" />
+                  </Button>
+                  <div className="flex items-center gap-1 rounded-lg border border-border p-1">
+                    <Button
+                      variant={viewMode === "grid" ? "secondary" : "ghost"}
+                      size="icon"
+                      onClick={() => setViewMode("grid")}
+                    >
+                      <LayoutGrid className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant={viewMode === "list" ? "secondary" : "ghost"}
+                      size="icon"
+                      onClick={() => setViewMode("list")}
+                    >
+                      <List className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <TabsContent value="browse" className="flex-1 overflow-auto m-0 p-6">
+              {isLoading ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-muted-foreground">Searching...</p>
+                </div>
+              ) : results.length > 0 ? (
+                <div className={viewMode === "grid" 
+                  ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                  : "flex flex-col gap-2"
+                }>
+                  {results.map((asset) => (
+                    <AssetCard
+                      key={asset.id}
+                      asset={asset}
+                      viewMode={viewMode}
+                      onClick={() => setSelectedAsset(asset)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-muted-foreground">No results. Try searching for assets.</p>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="upload" className="flex-1 m-0">
+              <UploadZone />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
 
