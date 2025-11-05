@@ -61,7 +61,7 @@ const Index = () => {
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [showUpload, setShowUpload] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [results, setResults] = useState<Asset[]>([]);
+  const [results, setResults] = useState<Asset[]>(mockAssets);
   const [selectedFilters, setSelectedFilters] = useState({
     types: [] as string[],
     categories: [] as string[],
