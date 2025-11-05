@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+opensearch-py
+sentence-transformers
+scikit-learn
+numpy
+joblib
+python-dotenv
